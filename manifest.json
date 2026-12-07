@@ -1,0 +1,17 @@
+{
+  "name": "DPS Metropolitana — Consulta Operativa",
+  "short_name": "DPS RM",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#061021",
+  "theme_color": "#071326",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
