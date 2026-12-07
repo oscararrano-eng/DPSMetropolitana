@@ -7,6 +7,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>DPS Metropolitana — Consulta Operativa</title>
 
+  <!-- Configuración de App Móvil (PWA) -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+
   <!-- Tipografías: Montserrat (títulos), Inter (datos) y JetBrains Mono (IDs) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -565,7 +569,6 @@
       document.getElementById("tab-buscador").classList.toggle("activo", !esMapa);
       document.getElementById("tab-mapa").classList.toggle("activo", esMapa);
 
-      // Carga el mapa solo la primera vez que el usuario decide abrirlo
       if (esMapa && !mapaCargado) {
         document.getElementById("contenedor-mapa").innerHTML = `
           <iframe src="${URL_MAPA}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
@@ -696,6 +699,11 @@
     });
 
     cargarDatos();
+
+    // Registro del Service Worker para habilitar la instalación como App móvil (PWA)
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js");
+    }
   </script>
 </body>
 </html>
