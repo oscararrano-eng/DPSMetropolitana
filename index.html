@@ -203,11 +203,17 @@
 
     .oculto { display: none !important; }
 
+    #vista-buscador {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
     /* HERO MINIMALISTA CENTRADO */
     .hero-buscador {
       max-width: 680px;
       width: 100%;
-      margin: 11vh auto 32px;
+      margin: 8vh auto 32px;
       text-align: center;
       transition: margin 0.25s ease;
     }
@@ -319,6 +325,132 @@
 
     .btn-consultar:hover {
       background: #7dd3fc;
+    }
+
+    /* DOCK INFERIOR DE ASISTENTE IA (SOLO PC / TABLET HORIZONTAL) */
+    .asistente-dock-pc {
+      max-width: 680px;
+      width: 100%;
+      margin: auto auto 0;
+      padding-top: 28px;
+    }
+
+    .hero-buscador.compacto ~ .asistente-dock-pc {
+      display: none;
+    }
+
+    .dock-card {
+      background: linear-gradient(180deg, rgba(13, 22, 38, 0.92) 0%, rgba(10, 18, 32, 0.98) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .dock-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .dock-titulo {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: "Montserrat", sans-serif;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .dock-badge {
+      font-family: "Inter", sans-serif;
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .dock-link {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: "Inter", sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    .dock-link:hover { color: var(--accent); }
+
+    .dock-form {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 5px 5px 5px 14px;
+      border-radius: 11px;
+      transition: border-color 0.2s ease;
+    }
+
+    .dock-form:focus-within {
+      border-color: var(--border-focus);
+    }
+
+    .dock-form input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: "Inter", sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .dock-form input::placeholder { color: var(--text-dim); }
+
+    .dock-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      color: var(--accent);
+      font-family: "Inter", sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .dock-btn:hover {
+      background: var(--accent);
+      color: #050a12;
+    }
+
+    .dock-chips {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* BOTÓN FLOTANTE EN MÓVIL (FAB) */
+    .fab-chat-movil {
+      display: none;
     }
 
     /* RESULTADOS */
@@ -709,11 +841,11 @@
       .grid-campos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
-    @media (max-width: 640px) {
+    @media (max-width: 768px) {
       header { padding: 12px 16px; }
-      main { padding: 20px 16px 32px; }
+      main { padding: 20px 16px 84px; }
       .header-inner { justify-content: center; gap: 10px; }
-      .hero-buscador { margin: 7vh auto 24px; }
+      .hero-buscador { margin: 6vh auto 24px; }
       .caja-busqueda { flex-wrap: wrap; padding: 8px; gap: 6px; }
       .select-rango {
         width: 100%;
@@ -728,6 +860,44 @@
       .mapa-frame-box { height: 70vh; min-height: 380px; }
       .burbuja { max-width: 94%; }
       .footer-inner { justify-content: center; text-align: center; }
+
+      /* En móvil ocultamos el dock grande de PC y activamos el botón flotante */
+      .asistente-dock-pc { display: none; }
+
+      .fab-chat-movil {
+        position: fixed;
+        right: 18px;
+        bottom: 20px;
+        z-index: 40;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+        color: #050a12;
+        border: none;
+        font-family: "Montserrat", sans-serif;
+        font-size: 0.82rem;
+        font-weight: 700;
+        padding: 12px 16px;
+        border-radius: 999px;
+        box-shadow: 0 10px 26px rgba(2, 132, 199, 0.42);
+        cursor: pointer;
+        transition: transform 0.16s ease, box-shadow 0.16s ease;
+      }
+
+      .fab-chat-movil:active {
+        transform: scale(0.96);
+      }
+
+      .fab-chat-movil svg {
+        width: 17px;
+        height: 17px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 2.2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
     }
   </style>
 </head>
@@ -789,6 +959,35 @@
       </div>
 
       <div id="zona-resultados"></div>
+
+      <!-- PANEL INFERIOR DESTACADO DEL CHAT EN PC -->
+      <div class="asistente-dock-pc">
+        <div class="dock-card">
+          <div class="dock-header">
+            <div class="dock-titulo">
+              <span>Asistente de Orientaciones</span>
+              <span class="dock-badge">IA · 2026</span>
+            </div>
+            <button type="button" class="dock-link" onclick="mostrarVista('orientaciones')">Abrir chat completo →</button>
+          </div>
+
+          <form id="dock-form" class="dock-form">
+            <input
+              type="text"
+              id="dock-input"
+              placeholder="Consulta criterios operativos, SIGI, plazos o reglas en terreno..."
+              autocomplete="off"
+            />
+            <button type="submit" class="dock-btn">Preguntar →</button>
+          </form>
+
+          <div class="dock-chips">
+            <button type="button" class="chip-pregunta" onclick="preguntarDesdeDock('¿Qué componentes tiene el programa y cuál es la meta de práctica?')">Componentes y metas</button>
+            <button type="button" class="chip-pregunta" onclick="preguntarDesdeDock('¿Cuándo se debe desactivar a un beneficiario por inasistencia?')">Regla de inasistencia</button>
+            <button type="button" class="chip-pregunta" onclick="preguntarDesdeDock('¿Cómo se registra en SIGI una clase suspendida o cancelada?')">Suspensión en SIGI</button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- VISTA 2: MAPA -->
@@ -837,6 +1036,12 @@
     </section>
   </main>
 
+  <!-- BOTÓN FLOTANTE EN MÓVIL PARA ABRIR EL CHAT -->
+  <button type="button" class="fab-chat-movil" id="fab-chat-movil" onclick="abrirChatMovil()" aria-label="Abrir Asistente de Orientaciones">
+    <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <span>Orientaciones IA</span>
+  </button>
+
   <footer>
     <div class="footer-inner">
       <span>DPS · Región Metropolitana</span>
@@ -865,6 +1070,10 @@
     const puntoEstado = document.getElementById("punto-estado");
     const textoEstado = document.getElementById("texto-estado");
     const ultimaSync = document.getElementById("ultima-sync");
+    const fabChatMovil = document.getElementById("fab-chat-movil");
+
+    const dockForm = document.getElementById("dock-form");
+    const dockInput = document.getElementById("dock-input");
 
     const chatForm = document.getElementById("chat-form");
     const chatInput = document.getElementById("chat-input");
@@ -881,6 +1090,8 @@
       document.getElementById("tab-mapa").classList.toggle("activo", vista === "mapa");
       document.getElementById("tab-orientaciones").classList.toggle("activo", vista === "orientaciones");
 
+      fabChatMovil.classList.toggle("oculto", vista === "orientaciones");
+
       if (vista === "mapa" && !mapaCargado) {
         document.getElementById("contenedor-mapa").innerHTML = `
           <iframe src="${URL_MAPA}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
@@ -888,6 +1099,31 @@
         mapaCargado = true;
       }
     }
+
+    function abrirChatMovil() {
+      mostrarVista("orientaciones");
+      setTimeout(() => chatInput.focus(), 80);
+    }
+
+    function preguntarDesdeDock(texto) {
+      const consulta = String(texto || "").trim();
+      if (!consulta) return;
+      mostrarVista("orientaciones");
+      chatInput.value = consulta;
+      chatForm.dispatchEvent(new Event("submit", { cancelable: true }));
+    }
+
+    dockForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const texto = dockInput.value.trim();
+      if (!texto) {
+        mostrarVista("orientaciones");
+        setTimeout(() => chatInput.focus(), 80);
+        return;
+      }
+      dockInput.value = "";
+      preguntarDesdeDock(texto);
+    });
 
     function preguntarSugerida(texto) {
       chatInput.value = texto;
