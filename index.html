@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f4c81" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Buscador de Talleres Deportivos</title>
+
+  <!-- Librería liviana para leer archivos CSV sin errores de comas o tildes -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+
+  <style>
+    :root {
+      --primario: #0f4c81;
+      --primario-oscuro: #0a365c;
+      --acento: #16a34a;
+      --fondo: #f3f4f6;
+      --tarjeta: #ffffff;
+      --texto: #1f2937;
+      --texto-suave: #6b7280;
+      --borde: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--fondo);
+      color: var(--texto);
+      line-height: 1.45;
+      padding-bottom: 24px;
+    }
+
+    header {
+      background-color: var(--primario);
+      color: white;
+      padding: 16px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    header h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    /* Pestañas de navegación */
+    .tabs {
+      display: flex;
+      background: white;
+      border-bottom: 1px solid var(--borde);
+      position: sticky;
+      top: 56px;
+      z-index: 15;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      background: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--texto-suave);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+    }
+
+    .tab-btn.activa {
+      color: var(--primario);
+      border-bottom-color: var(--primario);
+    }
+
+    .contenedor {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .oculto { display: none !important; }
+
+    /* Buscador y filtros */
+    .controles {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    input[type="search"], select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      font-size: 1rem;
+      background: white;
+      color: var(--texto);
+    }
+
+    input[type="search"]:focus, select:focus {
+      outline: 2px solid var(--primario);
+      border-color: transparent;
+    }
+
+    .contador {
+      font-size: 0.85rem;
+      color: var(--texto-suave);
+      margin-bottom: 10px;
+    }
+
+    /* Tarjetas de talleres */
+    .lista {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tarjeta {
+      background: var(--tarjeta);
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .etiqueta {
+      display: inline-block;
+      background: #e0f2fe;
+      color: var(--primario-oscuro);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .tarjeta h2 {
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+    }
+
+    .dato {
+      font-size: 0.92rem;
+      margin-bottom: 4px;
+      color: #374151;
+    }
+
+    .dato strong { color: var(--texto); }
+
+    .btn-mapa {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 8px 14px;
+      background-color: var(--acento);
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .estado {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--texto-suave);
+    }
+
+    /* Contenedor del mapa */
+    .mapa-box {
+      width: 100%;
+      height: 75vh;
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      overflow: hidden;
+      background: white;
+    }
+
+    .mapa-box iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Talleres Deportivos</h1>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn activa" id="btn-tab-buscador" onclick="cambiarTab('buscador')">Buscador</button>
+    <button class="tab-btn" id="btn-tab-mapa" onclick="cambiarTab('mapa')">Mapa</button>
+  </nav>
+
+  <main class="contenedor">
+    <!-- PESTAÑA 1: BUSCADOR -->
+    <section id="tab-buscador">
+      <div class="controles">
+        <input type="search" id="busqueda" placeholder="Buscar por disciplina, dirección, recinto o día..." />
+        <select id="filtro-disciplina">
+          <option value="">Todas las disciplinas</option>
+        </select>
+      </div>
+
+      <p id="contador" class="contador">Cargando talleres...</p>
+      <div id="lista-talleres" class="lista"></div>
+    </section>
+
+    <!-- PESTAÑA 2: MAPA -->
+    <section id="tab-mapa" class="oculto">
+      <div id="contenedor-mapa" class="mapa-box"></div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. CONFIGURACIÓN: YA CONECTADO A TU PLANILLA Y TU MAPA
+    // =========================================================================
+
+    // Tu planilla de Google Sheets (lee la primera pestaña)
+    const URL_CSV = "https://docs.google.com/spreadsheets/d/1fh9ZrQ8YABVmU3u9Y3QZY2ZqiZdr4dfQYtSZGycBnoM/gviz/tq?tqx=out:csv";
+
+    // Tu mapa de Google My Maps listo para incrustar
+    const URL_MAPA = "https://www.google.com/maps/d/embed?mid=1UiJc28o3KCrMpGDSmCKRBKJIpjbP7ts";
+
+    // Reemplaza estos nombres si los encabezados de la fila 1 de tu planilla se llaman distinto
+    const COLUMNAS = {
+      nombre: "Recinto",
+      disciplina: "Disciplina",
+      direccion: "Dirección",
+      comuna: "Comuna",
+      horarios: "Horarios",
+      publico: "Público"
+    };
+
+    // =========================================================================
+    // 2. LÓGICA DE LA APLICACIÓN
+    // =========================================================================
+
+    let todosLosTalleres = [];
+
+    const inputBusqueda = document.getElementById("busqueda");
+    const selectDisciplina = document.getElementById("filtro-disciplina");
+    const listaEl = document.getElementById("lista-talleres");
+    const contadorEl = document.getElementById("contador");
+
+    function cambiarTab(tab) {
+      const esBuscador = tab === "buscador";
+      document.getElementById("tab-buscador").classList.toggle("oculto", !esBuscador);
+      document.getElementById("tab-mapa").classList.toggle("oculto", esBuscador);
+      document.getElementById("btn-tab-buscador").classList.toggle("activa", esBuscador);
+      document.getElementById("btn-tab-mapa").classList.toggle("activa", !esBuscador);
+    }
+
+    function limpiarHTML(texto) {
+      return String(texto || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function obtenerValor(fila, nombreColumna) {
+      if (!nombreColumna) return "";
+      if (fila[nombreColumna] !== undefined) return String(fila[nombreColumna]).trim();
+      const claveEncontrada = Object.keys(fila).find(
+        (k) => k.trim().toLowerCase() === nombreColumna.trim().toLowerCase()
+      );
+      return claveEncontrada ? String(fila[claveEncontrada] || "").trim() : "";
+    }
+
+    function inicializarMapa() {
+      const contenedor = document.getElementById("contenedor-mapa");
+      contenedor.innerHTML = `<iframe src="${URL_MAPA}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
+    }
+
+    function llenarFiltroDisciplinas(datos) {
+      const disciplinas = [...new Set(
+        datos.map((fila) => obtenerValor(fila, COLUMNAS.disciplina)).filter(Boolean)
+      )].sort((a, b) => a.localeCompare(b));
+
+      disciplinas.forEach((disc) => {
+        const opcion = document.createElement("option");
+        opcion.value = disc;
+        opcion.textContent = disc;
+        selectDisciplina.appendChild(opcion);
+      });
+    }
+
+    function renderizarTalleres() {
+      const texto = inputBusqueda.value.trim().toLowerCase();
+      const disciplinaElegida = selectDisciplina.value;
+
+      const filtrados = todosLosTalleres.filter((fila) => {
+        const disciplina = obtenerValor(fila, COLUMNAS.disciplina);
+        if (disciplinaElegida && disciplina !== disciplinaElegida) return false;
+
+        if (!texto) return true;
+        return Object.values(fila).some((val) =>
+          String(val || "").toLowerCase().includes(texto)
+        );
+      });
+
+      contadorEl.textContent = `Mostrando ${filtrados.length} de ${todosLosTalleres.length} talleres`;
+
+      if (filtrados.length === 0) {
+        listaEl.innerHTML = `<div class="estado">No se encontraron talleres con esos criterios.</div>`;
+        return;
+      }
+
+      listaEl.innerHTML = filtrados.map((fila) => {
+        const nombre = obtenerValor(fila, COLUMNAS.nombre) || "Taller sin nombre";
+        const disciplina = obtenerValor(fila, COLUMNAS.disciplina);
+        const direccion = obtenerValor(fila, COLUMNAS.direccion);
+        const comuna = obtenerValor(fila, COLUMNAS.comuna);
+        const horarios = obtenerValor(fila, COLUMNAS.horarios);
+        const publico = obtenerValor(fila, COLUMNAS.publico);
+
+        const direccionCompleta = [direccion, comuna].filter(Boolean).join(", ");
+        const linkMaps = direccionCompleta
+          ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(direccionCompleta)}`
+          : "";
+
+        return `
+          <article class="tarjeta">
+            ${disciplina ? `<span class="etiqueta">${limpiarHTML(disciplina)}</span>` : ""}
+            <h2>${limpiarHTML(nombre)}</h2>
+            ${direccionCompleta ? `<p class="dato"><strong>Dirección:</strong> ${limpiarHTML(direccionCompleta)}</p>` : ""}
+            ${horarios ? `<p class="dato"><strong>Horarios:</strong> ${limpiarHTML(horarios)}</p>` : ""}
+            ${publico ? `<p class="dato"><strong>Público:</strong> ${limpiarHTML(publico)}</p>` : ""}
+            ${linkMaps ? `<a class="btn-mapa" href="${linkMaps}" target="_blank" rel="noopener">Cómo llegar</a>` : ""}
+          </article>
+        `;
+      }).join("");
+    }
+
+    function cargarDatos() {
+      Papa.parse(URL_CSV, {
+        download: true,
+        header: true,
+        skipEmptyLines: true,
+        complete: (resultado) => {
+          todosLosTalleres = resultado.data;
+          llenarFiltroDisciplinas(todosLosTalleres);
+          renderizarTalleres();
+        },
+        error: () => {
+          contadorEl.textContent = "Error al cargar los datos.";
+          listaEl.innerHTML = `<div class="estado">No se pudo leer la planilla. Verifica que el archivo en Google Sheets esté compartido como "Cualquier persona con el enlace (Lector)".</div>`;
+        }
+      });
+    }
+
+    inputBusqueda.addEventListener("input", renderizarTalleres);
+    selectDisciplina.addEventListener("change", renderizarTalleres);
+
+    inicializarMapa();
+    cargarDatos();
+  </script>
+</body>
+</html>
