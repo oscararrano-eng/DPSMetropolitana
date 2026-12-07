@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#071326" />
+  <meta name="theme-color" content="#061021" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>DPS Metropolitana — Consulta Operativa</title>
+  <title>DPS Metropolitana — Gestión y Apoyo en Terreno</title>
 
   <!-- Configuración de App Móvil (PWA) -->
   <link rel="manifest" href="manifest.json" />
@@ -20,25 +20,31 @@
 
   <style>
     :root {
-      --bg-profundo: #061021;
-      --bg-marino: #0b1b34;
-      --bg-tarjeta: #112545;
-      --bg-campo: rgba(6, 16, 33, 0.55);
-      --borde: rgba(148, 163, 184, 0.16);
+      --bg-profundo: #050d1a;
+      --bg-marino: #0b192e;
+      --bg-tarjeta: #0f223f;
+      --bg-tarjeta-hover: #142b4f;
+      --bg-campo: rgba(5, 13, 26, 0.58);
+      --borde: rgba(255, 255, 255, 0.08);
+      --borde-sutil: rgba(148, 163, 184, 0.14);
       --borde-activo: rgba(56, 189, 248, 0.55);
       --acento: #38bdf8;
       --acento-fuerte: #0284c7;
+      --acento-suave: rgba(56, 189, 248, 0.12);
       --dorado: #f59e0b;
       --verde: #22c55e;
       --texto: #f8fafc;
       --texto-sec: #94a3b8;
+      --texto-tenue: #64748b;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-      background: radial-gradient(circle at 50% 0%, #102a52 0%, var(--bg-profundo) 65%);
+      background:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(14, 116, 144, 0.28) 0%, transparent 70%),
+        radial-gradient(circle at 50% 0%, #0e2447 0%, var(--bg-profundo) 68%);
       color: var(--texto);
       min-height: 100vh;
       display: flex;
@@ -47,8 +53,9 @@
 
     /* BARRA SUPERIOR */
     header {
-      background: rgba(6, 16, 33, 0.82);
-      backdrop-filter: blur(12px);
+      background: rgba(5, 13, 26, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--borde);
       padding: 14px 28px;
       position: sticky;
@@ -70,70 +77,88 @@
       display: flex;
       align-items: center;
       gap: 12px;
+      cursor: pointer;
     }
 
     .marca-emblema {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
       background: linear-gradient(135deg, var(--acento) 0%, var(--acento-fuerte) 100%);
       display: grid;
       place-items: center;
       font-family: "Montserrat", sans-serif;
       font-weight: 800;
       font-size: 0.9rem;
-      color: #061021;
+      color: #050d1a;
       letter-spacing: -0.5px;
-      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.3);
+      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.32);
     }
 
     .marca-texto h1 {
       font-family: "Montserrat", sans-serif;
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 800;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.7px;
       text-transform: uppercase;
-      line-height: 1.1;
+      line-height: 1.15;
     }
 
     .marca-texto span {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: var(--texto-sec);
-      letter-spacing: 1.2px;
+      letter-spacing: 1.3px;
       text-transform: uppercase;
-      font-weight: 500;
+      font-weight: 600;
     }
 
-    /* NAVEGACIÓN PRINCIPAL */
+    /* NAVEGACIÓN PRINCIPAL CON ÍCONOS */
     .nav-pills {
       display: flex;
       background: var(--bg-marino);
       border: 1px solid var(--borde);
       padding: 4px;
-      border-radius: 10px;
+      border-radius: 12px;
       gap: 4px;
     }
 
     .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
       border: none;
       background: transparent;
       color: var(--texto-sec);
       font-family: "Montserrat", sans-serif;
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       font-weight: 700;
-      letter-spacing: 0.4px;
-      padding: 8px 16px;
-      border-radius: 7px;
+      letter-spacing: 0.3px;
+      padding: 8px 15px;
+      border-radius: 9px;
       cursor: pointer;
       transition: all 0.2s ease;
     }
 
-    .nav-btn:hover { color: var(--texto); }
+    .nav-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .nav-btn:hover {
+      color: var(--texto);
+      background: rgba(255, 255, 255, 0.04);
+    }
 
     .nav-btn.activo {
       background: var(--acento);
-      color: #061021;
-      box-shadow: 0 2px 10px rgba(56, 189, 248, 0.28);
+      color: #050d1a;
+      box-shadow: 0 2px 12px rgba(56, 189, 248, 0.3);
     }
 
     .estado-grupo {
@@ -146,29 +171,33 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      font-size: 0.78rem;
+      font-size: 0.77rem;
+      font-weight: 500;
       color: var(--texto-sec);
-      background: rgba(17, 37, 69, 0.75);
+      background: rgba(15, 34, 63, 0.75);
       border: 1px solid var(--borde);
-      padding: 6px 12px;
+      padding: 6px 13px;
       border-radius: 999px;
     }
 
     .btn-refrescar {
-      background: rgba(17, 37, 69, 0.75);
+      display: grid;
+      place-items: center;
+      background: rgba(15, 34, 63, 0.75);
       border: 1px solid var(--borde);
       color: var(--texto-sec);
-      width: 30px;
-      height: 30px;
+      width: 31px;
+      height: 31px;
       border-radius: 999px;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.18s ease;
     }
 
     .btn-refrescar:hover {
       color: var(--acento);
       border-color: var(--borde-activo);
+      transform: rotate(35deg);
     }
 
     .punto {
@@ -180,7 +209,7 @@
 
     .punto.ok {
       background: var(--verde);
-      box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.75);
     }
 
     .punto.error { background: #ef4444; }
@@ -191,53 +220,83 @@
       max-width: 1240px;
       width: 100%;
       margin: 0 auto;
-      padding: 28px 24px 40px;
+      padding: 30px 24px 36px;
     }
 
     .oculto { display: none !important; }
 
-    /* VISTA 1: BUSCADOR */
+    /* VISTA 1: HERO & BUSCADOR */
     .hero-buscador {
-      max-width: 840px;
-      margin: 48px auto 32px;
+      position: relative;
+      max-width: 860px;
+      margin: 44px auto 32px;
       text-align: center;
       transition: margin 0.25s ease;
     }
 
+    .hero-buscador::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 78%;
+      height: 150px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.13) 0%, transparent 72%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
     .hero-buscador.compacto {
-      margin: 8px auto 26px;
+      margin: 6px auto 24px;
+    }
+
+    .hero-buscador.compacto::before {
+      display: none;
     }
 
     .hero-etiqueta {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       font-family: "Montserrat", sans-serif;
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       font-weight: 700;
-      letter-spacing: 2px;
+      letter-spacing: 1.8px;
       text-transform: uppercase;
       color: var(--acento);
-      margin-bottom: 10px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      padding: 5px 13px;
+      border-radius: 999px;
+      margin-bottom: 14px;
     }
 
     .hero-buscador h2 {
       font-family: "Montserrat", sans-serif;
-      font-size: clamp(1.65rem, 3.2vw, 2.4rem);
+      font-size: clamp(1.65rem, 3.2vw, 2.38rem);
       font-weight: 800;
-      letter-spacing: -0.5px;
-      line-height: 1.15;
-      margin-bottom: 10px;
+      letter-spacing: -0.6px;
+      line-height: 1.16;
+      margin-bottom: 12px;
+      background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .hero-buscador.compacto h2,
     .hero-buscador.compacto .hero-subtitulo,
-    .hero-buscador.compacto .hero-etiqueta {
+    .hero-buscador.compacto .hero-etiqueta,
+    .hero-buscador.compacto .chips-rapidos {
       display: none;
     }
 
     .hero-subtitulo {
       color: var(--texto-sec);
       font-size: 0.98rem;
-      margin-bottom: 26px;
+      line-height: 1.5;
+      max-width: 650px;
+      margin: 0 auto 28px;
     }
 
     .caja-busqueda {
@@ -245,16 +304,16 @@
       align-items: center;
       gap: 8px;
       background: var(--bg-tarjeta);
-      border: 1px solid var(--borde);
+      border: 1px solid var(--borde-sutil);
       padding: 8px;
-      border-radius: 14px;
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+      border-radius: 16px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .caja-busqueda:focus-within {
       border-color: var(--borde-activo);
-      box-shadow: 0 14px 36px rgba(56, 189, 248, 0.14);
+      box-shadow: 0 18px 44px rgba(56, 189, 248, 0.16);
     }
 
     .select-rango {
@@ -262,12 +321,12 @@
       border: 1px solid var(--borde);
       color: var(--texto);
       font-family: "Inter", sans-serif;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 500;
-      padding: 10px 12px;
-      border-radius: 10px;
+      padding: 11px 12px;
+      border-radius: 11px;
       outline: none;
-      max-width: 205px;
+      max-width: 210px;
       cursor: pointer;
     }
 
@@ -280,31 +339,32 @@
       border: none;
       color: var(--texto);
       font-family: "Inter", sans-serif;
-      font-size: 1.05rem;
+      font-size: 1.03rem;
       padding: 10px 12px;
       outline: none;
     }
 
-    .caja-busqueda input::placeholder { color: var(--texto-sec); }
+    .caja-busqueda input::placeholder { color: var(--texto-tenue); }
 
     .btn-consultar {
       background: linear-gradient(135deg, var(--acento) 0%, var(--acento-fuerte) 100%);
-      color: #061021;
+      color: #050d1a;
       border: none;
       font-family: "Montserrat", sans-serif;
       font-weight: 800;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       letter-spacing: 0.5px;
       text-transform: uppercase;
       padding: 13px 22px;
-      border-radius: 10px;
+      border-radius: 11px;
       cursor: pointer;
-      transition: transform 0.15s ease, filter 0.15s ease;
+      transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
     }
 
     .btn-consultar:hover {
-      filter: brightness(1.08);
+      filter: brightness(1.07);
       transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.28);
     }
 
     .btn-limpiar {
@@ -313,8 +373,8 @@
       color: var(--texto-sec);
       width: 42px;
       height: 42px;
-      border-radius: 10px;
-      font-size: 1rem;
+      border-radius: 11px;
+      font-size: 0.95rem;
       cursor: pointer;
       transition: all 0.15s ease;
     }
@@ -322,36 +382,84 @@
     .btn-limpiar:hover {
       color: var(--texto);
       border-color: var(--texto-sec);
+      background: rgba(255, 255, 255, 0.04);
     }
 
+    /* CHIPS DE BÚSQUEDA RÁPIDA EN TERRENO */
+    .chips-rapidos {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chips-label {
+      font-size: 0.76rem;
+      color: var(--texto-tenue);
+      font-weight: 500;
+      margin-right: 2px;
+    }
+
+    .chip-filtro {
+      background: rgba(15, 34, 63, 0.55);
+      border: 1px solid var(--borde);
+      color: var(--texto-sec);
+      font-family: "Inter", sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .chip-filtro:hover {
+      color: var(--acento);
+      border-color: var(--borde-activo);
+      background: var(--acento-suave);
+    }
+
+    /* TARJETAS DE ACCESO DIRECTO A MÓDULOS */
     .accesos-secundarios {
-      margin-top: 18px;
+      margin-top: 22px;
       display: flex;
       justify-content: center;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 12px;
     }
 
     .acceso-rapido {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      background: rgba(17, 37, 69, 0.65);
+      gap: 9px;
+      background: rgba(15, 34, 63, 0.72);
       border: 1px solid var(--borde);
-      color: var(--texto-sec);
+      color: var(--texto);
       font-family: "Montserrat", sans-serif;
       font-size: 0.8rem;
       font-weight: 600;
-      padding: 9px 16px;
-      border-radius: 999px;
+      padding: 10px 18px;
+      border-radius: 12px;
       cursor: pointer;
       transition: all 0.2s ease;
     }
 
+    .acceso-rapido svg {
+      width: 16px;
+      height: 16px;
+      stroke: var(--acento);
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
     .acceso-rapido:hover {
-      color: var(--texto);
       border-color: var(--borde-activo);
       background: rgba(56, 189, 248, 0.1);
+      transform: translateY(-1px);
     }
 
     /* CABECERA DE RESULTADOS Y RESUMEN LINKEABLE */
@@ -381,7 +489,7 @@
       font-size: 0.76rem;
       font-weight: 700;
       padding: 7px 14px;
-      border-radius: 8px;
+      border-radius: 9px;
       cursor: pointer;
       transition: all 0.15s ease;
     }
@@ -393,7 +501,7 @@
 
     .grid-resumen {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
       gap: 14px;
     }
 
@@ -409,14 +517,14 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
       transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
     }
 
     .tarjeta-resumen:hover {
       transform: translateY(-2px);
       border-color: var(--borde-activo);
-      background: #152d54;
+      background: var(--bg-tarjeta-hover);
     }
 
     .resumen-top {
@@ -431,13 +539,16 @@
       font-size: 0.98rem;
       font-weight: 700;
       color: var(--texto);
-      line-height: 1.3;
+      line-height: 1.32;
     }
 
     .resumen-detalle {
       font-size: 0.85rem;
       color: var(--texto-sec);
-      line-height: 1.35;
+      line-height: 1.4;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
     }
 
     .resumen-ver-mas {
@@ -455,8 +566,8 @@
       margin: 24px auto 0;
       text-align: center;
       color: var(--texto-sec);
-      background: rgba(17, 37, 69, 0.5);
-      border: 1px dashed var(--borde);
+      background: rgba(15, 34, 63, 0.55);
+      border: 1px dashed var(--borde-sutil);
       padding: 26px;
       border-radius: 14px;
       font-size: 0.95rem;
@@ -475,7 +586,7 @@
       border-top: 3px solid var(--acento);
       border-radius: 16px;
       padding: 22px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.32);
       animation: aparecer 0.22s ease-out;
     }
 
@@ -486,10 +597,10 @@
 
     .ficha-cabecera {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 14px;
       padding-bottom: 16px;
       margin-bottom: 18px;
       border-bottom: 1px solid var(--borde);
@@ -497,25 +608,57 @@
 
     .ficha-identidad {
       display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .ficha-titulo-fila {
+      display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
     }
 
     .ficha-nombre-principal {
       font-family: "Montserrat", sans-serif;
-      font-size: 1.15rem;
+      font-size: 1.18rem;
       font-weight: 800;
       color: var(--texto);
     }
 
+    .ficha-destacados {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill-dato {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #e2e8f0;
+      background: rgba(5, 13, 26, 0.55);
+      border: 1px solid var(--borde);
+      padding: 5px 11px;
+      border-radius: 8px;
+    }
+
+    .pill-dato strong {
+      color: var(--acento);
+      font-weight: 600;
+    }
+
     .badge-id {
       font-family: "JetBrains Mono", monospace;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       color: var(--acento);
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: var(--acento-suave);
+      border: 1px solid rgba(56, 189, 248, 0.32);
       padding: 5px 12px;
       border-radius: 8px;
     }
@@ -534,8 +677,8 @@
 
     .campo {
       background: var(--bg-campo);
-      border: 1px solid rgba(148, 163, 184, 0.08);
-      border-radius: 10px;
+      border: 1px solid var(--borde);
+      border-radius: 11px;
       padding: 12px 14px;
     }
 
@@ -553,7 +696,7 @@
       font-size: 0.93rem;
       font-weight: 500;
       color: var(--texto);
-      line-height: 1.4;
+      line-height: 1.42;
       word-break: break-word;
     }
 
@@ -587,8 +730,9 @@
       font-size: 0.8rem;
       font-weight: 700;
       padding: 9px 16px;
-      border-radius: 8px;
+      border-radius: 9px;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
 
     .btn-volver:hover {
@@ -598,7 +742,7 @@
 
     .mapa-frame-box {
       width: 100%;
-      height: calc(100vh - 185px);
+      height: calc(100vh - 210px);
       min-height: 460px;
       background: var(--bg-tarjeta);
       border: 1px solid var(--borde);
@@ -621,7 +765,7 @@
       border: 1px solid var(--borde);
       border-radius: 16px;
       padding: 22px;
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.32);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.35);
       display: flex;
       flex-direction: column;
       gap: 16px;
@@ -644,14 +788,38 @@
     }
 
     .chat-cabecera p {
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       color: var(--texto-sec);
-      margin-top: 2px;
+      margin-top: 3px;
+    }
+
+    .chat-sugerencias {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-pregunta {
+      background: rgba(5, 13, 26, 0.55);
+      border: 1px solid var(--borde);
+      color: var(--texto-sec);
+      font-family: "Inter", sans-serif;
+      font-size: 0.79rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .chip-pregunta:hover {
+      color: var(--acento);
+      border-color: var(--borde-activo);
+      background: var(--acento-suave);
     }
 
     .chat-mensajes {
-      min-height: 300px;
-      max-height: 52vh;
+      min-height: 290px;
+      max-height: 50vh;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -664,7 +832,7 @@
       padding: 12px 16px;
       border-radius: 14px;
       font-size: 0.93rem;
-      line-height: 1.5;
+      line-height: 1.52;
       white-space: pre-wrap;
       word-break: break-word;
     }
@@ -679,7 +847,7 @@
     .burbuja.usuario {
       align-self: flex-end;
       background: linear-gradient(135deg, var(--acento) 0%, var(--acento-fuerte) 100%);
-      color: #061021;
+      color: #050d1a;
       font-weight: 600;
     }
 
@@ -703,6 +871,25 @@
 
     .chat-form input:focus { border-color: var(--borde-activo); }
 
+    /* PIE DE PÁGINA INSTITUCIONAL */
+    footer {
+      border-top: 1px solid var(--borde);
+      padding: 16px 28px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--texto-tenue);
+    }
+
+    .footer-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
     /* ADAPTACIÓN TABLET Y CELULAR */
     @media (max-width: 960px) {
       .grid-campos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -712,7 +899,7 @@
       header { padding: 12px 16px; }
       main { padding: 20px 14px 32px; }
       .header-inner { justify-content: center; }
-      .hero-buscador { margin: 24px auto 20px; }
+      .hero-buscador { margin: 22px auto 20px; }
       .caja-busqueda { flex-wrap: wrap; }
       .select-rango { max-width: none; flex: 1; }
       .caja-busqueda input { width: 100%; }
@@ -720,6 +907,7 @@
       .grid-campos { grid-template-columns: 1fr; }
       .mapa-frame-box { height: 70vh; min-height: 380px; }
       .burbuja { max-width: 95%; }
+      .footer-inner { justify-content: center; text-align: center; }
     }
   </style>
 </head>
@@ -727,18 +915,27 @@
 
   <header>
     <div class="header-inner">
-      <div class="marca">
+      <div class="marca" onclick="mostrarVista('buscador')">
         <div class="marca-emblema">DPS</div>
         <div class="marca-texto">
           <h1>DPS Metropolitana</h1>
-          <span>Consulta Operativa</span>
+          <span>Apoyo Operativo</span>
         </div>
       </div>
 
       <nav class="nav-pills" aria-label="Navegación">
-        <button class="nav-btn activo" id="tab-buscador" onclick="mostrarVista('buscador')">Buscador</button>
-        <button class="nav-btn" id="tab-orientaciones" onclick="mostrarVista('orientaciones')">Orientaciones</button>
-        <button class="nav-btn" id="tab-mapa" onclick="mostrarVista('mapa')">Mapa</button>
+        <button class="nav-btn activo" id="tab-buscador" onclick="mostrarVista('buscador')">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          Buscador
+        </button>
+        <button class="nav-btn" id="tab-orientaciones" onclick="mostrarVista('orientaciones')">
+          <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Orientaciones
+        </button>
+        <button class="nav-btn" id="tab-mapa" onclick="mostrarVista('mapa')">
+          <svg viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          Mapa
+        </button>
       </nav>
 
       <div class="estado-grupo">
@@ -755,9 +952,9 @@
     <!-- VISTA 1: BUSCADOR -->
     <section id="vista-buscador">
       <div id="hero" class="hero-buscador">
-        <span class="hero-etiqueta">Región Metropolitana</span>
-        <h2>Consulta Operativa de Talleres</h2>
-        <p class="hero-subtitulo">Busca por ID, profesor, comuna o palabra clave; si hay varios resultados se mostrará un resumen seleccionable.</p>
+        <span class="hero-etiqueta">Región Metropolitana · IND</span>
+        <h2>Gestión y Apoyo en Terreno — DPS</h2>
+        <p class="hero-subtitulo">Consulta fichas de talleres, ubicación en mapa y orientaciones metodológicas al momento.</p>
 
         <div class="caja-busqueda">
           <select id="select-rango" class="select-rango" aria-label="Rango de búsqueda">
@@ -767,18 +964,29 @@
           <input
             type="search"
             id="input-id"
-            placeholder="Ej: ID, nombre de profesor, comuna..."
+            placeholder="Ej: ID, nombre de profesor, comuna o día..."
             autocomplete="off"
           />
           <button class="btn-limpiar" id="btn-limpiar" title="Limpiar búsqueda">✕</button>
           <button class="btn-consultar" id="btn-buscar">Consultar</button>
         </div>
 
+        <div class="chips-rapidos">
+          <span class="chips-label">Búsqueda rápida:</span>
+          <button type="button" class="chip-filtro" onclick="busquedaRapida('Lunes')">Lunes</button>
+          <button type="button" class="chip-filtro" onclick="busquedaRapida('Personas Mayores')">Personas Mayores</button>
+          <button type="button" class="chip-filtro" onclick="busquedaRapida('Mujeres')">Mujeres</button>
+          <button type="button" class="chip-filtro" onclick="busquedaRapida('Independencia')">Independencia</button>
+          <button type="button" class="chip-filtro" onclick="busquedaRapida('San Ramón')">San Ramón</button>
+        </div>
+
         <div class="accesos-secundarios">
           <button class="acceso-rapido" onclick="mostrarVista('orientaciones')">
+            <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
             Asistente de Orientaciones Técnico-Metodológicas →
           </button>
           <button class="acceso-rapido" onclick="mostrarVista('mapa')">
+            <svg viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
             Abrir mapa georreferenciado de talleres →
           </button>
         </div>
@@ -802,12 +1010,18 @@
         <div class="chat-cabecera">
           <div>
             <h2>Orientaciones Técnico-Metodológicas</h2>
-            <p>Consulta criterios operativos y resuelve problemas en terreno (clave protegida en el servidor).</p>
+            <p>Consulta criterios operativos y resuelve situaciones en terreno con apoyo de IA.</p>
           </div>
           <div style="display:flex; gap:8px;">
             <button class="btn-accion-sec" id="btn-limpiar-chat">Limpiar chat</button>
             <button class="btn-volver" onclick="mostrarVista('buscador')">← Volver al Buscador</button>
           </div>
+        </div>
+
+        <div class="chat-sugerencias">
+          <button type="button" class="chip-pregunta" onclick="preguntarSugerida('¿Qué componentes tiene el programa y cuál es la meta de práctica?')">Componentes y metas</button>
+          <button type="button" class="chip-pregunta" onclick="preguntarSugerida('¿Cuándo se debe desactivar a un beneficiario por inasistencia?')">Regla de inasistencia</button>
+          <button type="button" class="chip-pregunta" onclick="preguntarSugerida('¿Cómo se registra en SIGI una clase suspendida o cancelada?')">Suspensión y cancelación en SIGI</button>
         </div>
 
         <div id="chat-mensajes" class="chat-mensajes">
@@ -826,6 +1040,13 @@
       </div>
     </section>
   </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span>Programa Deporte y Participación Social · Región Metropolitana</span>
+      <span id="ultima-sync">Sincronizando base de datos...</span>
+    </div>
+  </footer>
 
   <script>
     const URL_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS1z6WRtNhssq9cijKaj9A4p7M6Aab3_iFTwKXG4b7e09UxRI38u4ilNV_taUFHEaTBXDiFsZSC_FPA/pub?gid=179005362&single=true&output=csv";
@@ -847,6 +1068,7 @@
     const hero = document.getElementById("hero");
     const puntoEstado = document.getElementById("punto-estado");
     const textoEstado = document.getElementById("texto-estado");
+    const ultimaSync = document.getElementById("ultima-sync");
 
     const chatForm = document.getElementById("chat-form");
     const chatInput = document.getElementById("chat-input");
@@ -869,6 +1091,17 @@
         `;
         mapaCargado = true;
       }
+    }
+
+    function busquedaRapida(termino) {
+      selectRango.value = "amplio";
+      inputId.value = termino;
+      buscarRegistros();
+    }
+
+    function preguntarSugerida(texto) {
+      chatInput.value = texto;
+      chatForm.dispatchEvent(new Event("submit", { cancelable: true }));
     }
 
     function limpiarHTML(texto) {
@@ -954,12 +1187,17 @@
         puntoEstado.classList.add("ok");
         textoEstado.textContent = `En línea · ${filasDatos.length} talleres`;
 
+        const ahora = new Date();
+        const horaTexto = ahora.toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" });
+        ultimaSync.textContent = `Base sincronizada hoy a las ${horaTexto}`;
+
         if (inputId.value.trim()) {
           buscarRegistros();
         }
       } catch (err) {
         puntoEstado.classList.add("error");
         textoEstado.textContent = "Error de conexión";
+        ultimaSync.textContent = "Sin conexión con planilla";
         zonaResultados.innerHTML = `<div class="mensaje-estado">No se pudo cargar la base: ${limpiarHTML(err.message)}</div>`;
       }
     }
@@ -981,6 +1219,10 @@
       const campos = obtenerCamposVisibles(fila);
 
       const tituloDestacado = campos[0]?.valor || "";
+      const pillsClave = campos.slice(1, 4).map(({ titulo, valor }) => `
+        <span class="pill-dato"><strong>${limpiarHTML(titulo)}:</strong> ${limpiarHTML(valor)}</span>
+      `).join("");
+
       const camposGrilla = campos.map(({ titulo, valor }) => `
         <div class="campo">
           <div class="campo-titulo">${limpiarHTML(titulo)}</div>
@@ -996,8 +1238,11 @@
         <article class="ficha" data-reg="${indiceOriginal}">
           <div class="ficha-cabecera">
             <div class="ficha-identidad">
-              <span class="badge-id">${limpiarHTML(tituloColB)}: ${limpiarHTML(valorId)}</span>
-              ${tituloDestacado ? `<span class="ficha-nombre-principal">${limpiarHTML(tituloDestacado)}</span>` : ""}
+              <div class="ficha-titulo-fila">
+                <span class="badge-id">${limpiarHTML(tituloColB)}: ${limpiarHTML(valorId)}</span>
+                ${tituloDestacado ? `<span class="ficha-nombre-principal">${limpiarHTML(tituloDestacado)}</span>` : ""}
+              </div>
+              ${pillsClave ? `<div class="ficha-destacados">${pillsClave}</div>` : ""}
             </div>
             <div class="ficha-acciones">
               <button class="btn-accion-sec" onclick="copiarID('${limpiarHTML(valorId).replace(/'/g, "\\'")}', this)">Copiar ID</button>
