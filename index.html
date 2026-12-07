@@ -3,38 +3,416 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0a192f" />
+  <meta name="theme-color" content="#071326" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>Buscador DPS Metropolitana</title>
+  <title>DPS Metropolitana — Consulta Operativa</title>
+
+  <!-- Tipografías: Montserrat (títulos), Inter (datos) y JetBrains Mono (IDs) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@600&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet" />
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 
   <style>
     :root {
-      --marino-fondo: #0a192f;
-      --marino-panel: #112240;
-      --marino-borde: #233554;
+      --bg-profundo: #061021;
+      --bg-marino: #0b1b34;
+      --bg-tarjeta: #112545;
+      --bg-campo: rgba(6, 16, 33, 0.55);
+      --borde: rgba(148, 163, 184, 0.16);
+      --borde-activo: rgba(56, 189, 248, 0.55);
       --acento: #38bdf8;
-      --acento-hover: #0ea5e9;
-      --texto: #f1f5f9;
-      --texto-suave: #94a3b8;
+      --acento-fuerte: #0284c7;
+      --dorado: #f59e0b;
+      --verde: #22c55e;
+      --texto: #f8fafc;
+      --texto-sec: #94a3b8;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--marino-fondo);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #102a52 0%, var(--bg-profundo) 65%);
       color: var(--texto);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
     }
 
+    /* BARRA SUPERIOR */
     header {
-      background-color: #071324;
-      border-bottom: 1px solid var(--marino-borde);
-      padding: 14px 20px;
+      background: rgba(6, 16, 33, 0.82);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--borde);
+      padding: 14px 28px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .marca {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .marca-emblema {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--acento) 0%, var(--acento-fuerte) 100%);
+      display: grid;
+      place-items: center;
+      font-family: "Montserrat", sans-serif;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: #061021;
+      letter-spacing: -0.5px;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.3);
+    }
+
+    .marca-texto h1 {
+      font-family: "Montserrat", sans-serif;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+
+    .marca-texto span {
+      font-size: 0.72rem;
+      color: var(--texto-sec);
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    /* NAVEGACIÓN PRINCIPAL (BUSCADOR / MAPA) */
+    .nav-pills {
+      display: flex;
+      background: var(--bg-marino);
+      border: 1px solid var(--borde);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--texto-sec);
+      font-family: "Montserrat", sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      padding: 8px 16px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      color: var(--texto);
+    }
+
+    .nav-btn.activo {
+      background: var(--acento);
+      color: #061021;
+      box-shadow: 0 2px 10px rgba(56, 189, 248, 0.28);
+    }
+
+    .estado-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.78rem;
+      color: var(--texto-sec);
+      background: rgba(17, 37, 69, 0.75);
+      border: 1px solid var(--borde);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .punto {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--dorado);
+    }
+
+    .punto.ok {
+      background: var(--verde);
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+    }
+
+    .punto.error {
+      background: #ef4444;
+    }
+
+    /* CONTENEDOR PRINCIPAL */
+    main {
+      flex: 1;
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 24px 40px;
+    }
+
+    .oculto { display: none !important; }
+
+    /* VISTA 1: BUSCADOR */
+    .hero-buscador {
+      max-width: 760px;
+      margin: 48px auto 32px;
+      text-align: center;
+      transition: margin 0.25s ease;
+    }
+
+    .hero-buscador.compacto {
+      margin: 8px auto 26px;
+    }
+
+    .hero-etiqueta {
+      display: inline-block;
+      font-family: "Montserrat", sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--acento);
+      margin-bottom: 10px;
+    }
+
+    .hero-buscador h2 {
+      font-family: "Montserrat", sans-serif;
+      font-size: clamp(1.65rem, 3.2vw, 2.4rem);
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+
+    .hero-buscador.compacto h2,
+    .hero-buscador.compacto .hero-subtitulo,
+    .hero-buscador.compacto .hero-etiqueta {
+      display: none;
+    }
+
+    .hero-subtitulo {
+      color: var(--texto-sec);
+      font-size: 0.98rem;
+      margin-bottom: 26px;
+    }
+
+    .caja-busqueda {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-tarjeta);
+      border: 1px solid var(--borde);
+      padding: 8px;
+      border-radius: 14px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .caja-busqueda:focus-within {
+      border-color: var(--borde-activo);
+      box-shadow: 0 14px 36px rgba(56, 189, 248, 0.14);
+    }
+
+    .caja-busqueda input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--texto);
+      font-family: "Inter", sans-serif;
+      font-size: 1.05rem;
+      padding: 10px 14px;
+      outline: none;
+    }
+
+    .caja-busqueda input::placeholder {
+      color: var(--texto-sec);
+    }
+
+    .btn-consultar {
+      background: linear-gradient(135deg, var(--acento) 0%, var(--acento-fuerte) 100%);
+      color: #061021;
+      border: none;
+      font-family: "Montserrat", sans-serif;
+      font-weight: 800;
+      font-size: 0.88rem;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 13px 24px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-consultar:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn-limpiar {
+      background: transparent;
+      border: 1px solid var(--borde);
+      color: var(--texto-sec);
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-limpiar:hover {
+      color: var(--texto);
+      border-color: var(--texto-sec);
+    }
+
+    .acceso-mapa {
+      margin-top: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(17, 37, 69, 0.65);
+      border: 1px solid var(--borde);
+      color: var(--texto-sec);
+      font-family: "Montserrat", sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .acceso-mapa:hover {
+      color: var(--texto);
+      border-color: var(--borde-activo);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    /* RESULTADOS / FICHAS HORIZONTALES */
+    .mensaje-estado {
+      max-width: 760px;
+      margin: 24px auto 0;
+      text-align: center;
+      color: var(--texto-sec);
+      background: rgba(17, 37, 69, 0.5);
+      border: 1px dashed var(--borde);
+      padding: 26px;
+      border-radius: 14px;
+      font-size: 0.95rem;
+    }
+
+    .lista-fichas {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .ficha {
+      background: var(--bg-tarjeta);
+      border: 1px solid var(--borde);
+      border-top: 3px solid var(--acento);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+      animation: aparecer 0.22s ease-out;
+    }
+
+    @keyframes aparecer {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .ficha-cabecera {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--borde);
+    }
+
+    .badge-id {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--acento);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 6px 14px;
+      border-radius: 8px;
+    }
+
+    .ficha-sub {
+      font-family: "Montserrat", sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--texto-sec);
+    }
+
+    .grid-campos {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .campo {
+      background: var(--bg-campo);
+      border: 1px solid rgba(148, 163, 184, 0.08);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .campo-titulo {
+      font-family: "Montserrat", sans-serif;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--texto-sec);
+      margin-bottom: 5px;
+    }
+
+    .campo-valor {
+      font-size: 0.93rem;
+      font-weight: 500;
+      color: var(--texto);
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    /* VISTA 2: MAPA OPCIONAL */
+    .mapa-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .mapa-barra {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -42,249 +420,159 @@
       gap: 10px;
     }
 
-    header h1 {
+    .mapa-barra h2 {
+      font-family: "Montserrat", sans-serif;
       font-size: 1.15rem;
-      font-weight: 700;
-      letter-spacing: 0.4px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .btn-volver {
+      background: var(--bg-tarjeta);
+      border: 1px solid var(--borde);
       color: var(--texto);
+      font-family: "Montserrat", sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 8px;
+      cursor: pointer;
     }
 
-    .estado-carga {
-      font-size: 0.82rem;
+    .btn-volver:hover {
+      border-color: var(--acento);
       color: var(--acento);
-      background: rgba(56, 189, 248, 0.1);
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(56, 189, 248, 0.25);
     }
 
-    main {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 420px 1fr;
-      gap: 16px;
-      padding: 16px;
-      max-width: 1600px;
+    .mapa-frame-box {
       width: 100%;
-      margin: 0 auto;
-    }
-
-    .panel-buscador {
-      background: var(--marino-panel);
-      border: 1px solid var(--marino-borde);
-      border-radius: 12px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      height: calc(100vh - 92px);
-      overflow-y: auto;
-    }
-
-    .panel-buscador label {
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--texto-suave);
-    }
-
-    .barra-busqueda {
-      display: flex;
-      gap: 8px;
-    }
-
-    input[type="search"] {
-      flex: 1;
-      padding: 12px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--marino-borde);
-      background: var(--marino-fondo);
-      color: var(--texto);
-      font-size: 1rem;
-    }
-
-    input[type="search"]::placeholder {
-      color: var(--texto-suave);
-    }
-
-    input[type="search"]:focus {
-      outline: 2px solid var(--acento);
-      border-color: transparent;
-    }
-
-    button.btn-buscar {
-      padding: 0 18px;
-      border: none;
-      border-radius: 8px;
-      background: var(--acento);
-      color: #071324;
-      font-weight: 700;
-      font-size: 0.95rem;
-      cursor: pointer;
-    }
-
-    button.btn-buscar:hover {
-      background: var(--acento-hover);
-    }
-
-    button.btn-limpiar {
-      padding: 0 12px;
-      border: 1px solid var(--marino-borde);
-      border-radius: 8px;
-      background: transparent;
-      color: var(--texto-suave);
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-
-    button.btn-limpiar:hover {
-      color: var(--texto);
-      border-color: var(--texto-suave);
-    }
-
-    .resultado-vacio {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      color: var(--texto-suave);
-      font-size: 0.92rem;
-      padding: 20px;
-      border: 1px dashed var(--marino-borde);
-      border-radius: 10px;
-    }
-
-    .lista-resultados {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .ficha {
-      background: var(--marino-fondo);
-      border: 1px solid var(--marino-borde);
-      border-left: 4px solid var(--acento);
-      border-radius: 10px;
-      padding: 14px;
-    }
-
-    .ficha-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--marino-borde);
-    }
-
-    .badge-id {
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--acento);
-      font-weight: 700;
-      font-size: 0.85rem;
-      padding: 4px 10px;
-      border-radius: 6px;
-    }
-
-    .grid-datos {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .campo {
-      background: rgba(17, 34, 64, 0.7);
-      padding: 8px 10px;
-      border-radius: 6px;
-    }
-
-    .campo-titulo {
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      color: var(--texto-suave);
-      margin-bottom: 2px;
-      letter-spacing: 0.4px;
-    }
-
-    .campo-valor {
-      font-size: 0.88rem;
-      color: var(--texto);
-      word-break: break-word;
-    }
-
-    .panel-mapa {
-      background: var(--marino-panel);
-      border: 1px solid var(--marino-borde);
-      border-radius: 12px;
+      height: calc(100vh - 185px);
+      min-height: 460px;
+      background: var(--bg-tarjeta);
+      border: 1px solid var(--borde);
+      border-radius: 16px;
       overflow: hidden;
-      height: calc(100vh - 92px);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
     }
 
-    .panel-mapa iframe {
+    .mapa-frame-box iframe {
       width: 100%;
       height: 100%;
       border: 0;
     }
 
-    @media (max-width: 900px) {
-      main {
-        grid-template-columns: 1fr;
+    /* ADAPTACIÓN TABLET Y CELULAR */
+    @media (max-width: 960px) {
+      .grid-campos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
-      .panel-buscador {
-        height: auto;
-        max-height: none;
-      }
-      .panel-mapa {
-        height: 55vh;
-        min-height: 360px;
-      }
-      .grid-datos {
-        grid-template-columns: 1fr;
-      }
+    }
+
+    @media (max-width: 640px) {
+      header { padding: 12px 16px; }
+      main { padding: 20px 14px 32px; }
+      .header-inner { justify-content: center; }
+      .hero-buscador { margin: 24px auto 20px; }
+      .caja-busqueda { flex-wrap: wrap; }
+      .caja-busqueda input { width: 100%; }
+      .btn-consultar { flex: 1; }
+      .grid-campos { grid-template-columns: 1fr; }
+      .mapa-frame-box { height: 70vh; min-height: 380px; }
     }
   </style>
 </head>
 <body>
 
   <header>
-    <h1>DPS Metropolitana — Consulta Operativa</h1>
-    <span id="estado-carga" class="estado-carga">Conectando...</span>
+    <div class="header-inner">
+      <div class="marca">
+        <div class="marca-emblema">DPS</div>
+        <div class="marca-texto">
+          <h1>DPS Metropolitana</h1>
+          <span>Consulta Operativa</span>
+        </div>
+      </div>
+
+      <nav class="nav-pills" aria-label="Navegación">
+        <button class="nav-btn activo" id="tab-buscador" onclick="mostrarVista('buscador')">Buscador</button>
+        <button class="nav-btn" id="tab-mapa" onclick="mostrarVista('mapa')">Mapa</button>
+      </nav>
+
+      <div class="estado-pill">
+        <span id="punto-estado" class="punto"></span>
+        <span id="texto-estado">Conectando...</span>
+      </div>
+    </div>
   </header>
 
   <main>
-    <section class="panel-buscador">
-      <label for="input-id">Buscar taller por ID (Columna B)</label>
-      <div class="barra-busqueda">
-        <input type="search" id="input-id" placeholder="Ingresa el ID exacto o parcial..." autocomplete="off" />
-        <button class="btn-buscar" id="btn-buscar">Buscar</button>
-        <button class="btn-limpiar" id="btn-limpiar" title="Limpiar">✕</button>
+    <!-- VISTA 1: BUSCADOR -->
+    <section id="vista-buscador">
+      <div id="hero" class="hero-buscador">
+        <span class="hero-etiqueta">Región Metropolitana</span>
+        <h2>Consulta de Talleres por ID</h2>
+        <p class="hero-subtitulo">Ingresa el código de la Columna B para desplegar la ficha operativa actualizada.</p>
+
+        <div class="caja-busqueda">
+          <input
+            type="search"
+            id="input-id"
+            placeholder="Ej: escribe el ID exacto o parcial..."
+            autocomplete="off"
+          />
+          <button class="btn-limpiar" id="btn-limpiar" title="Limpiar búsqueda">✕</button>
+          <button class="btn-consultar" id="btn-buscar">Consultar</button>
+        </div>
+
+        <button class="acceso-mapa" onclick="mostrarVista('mapa')">
+          Abrir mapa georreferenciado de talleres →
+        </button>
       </div>
 
-      <div id="zona-resultados" class="resultado-vacio">
-        Ingresa un ID para consultar la ficha del taller.
-      </div>
+      <div id="zona-resultados"></div>
     </section>
 
-    <section class="panel-mapa">
-      <iframe
-        src="https://www.google.com/maps/d/embed?mid=1UiJc28o3KCrMpGDSmCKRBKJIpjbP7ts"
-        loading="lazy"
-        referrerpolicy="no-referrer-when-downgrade">
-      </iframe>
+    <!-- VISTA 2: MAPA OPCIONAL -->
+    <section id="vista-mapa" class="mapa-wrapper oculto">
+      <div class="mapa-barra">
+        <h2>Mapa Georreferenciado — Talleres DPS</h2>
+        <button class="btn-volver" onclick="mostrarVista('buscador')">← Volver al Buscador</button>
+      </div>
+      <div id="contenedor-mapa" class="mapa-frame-box"></div>
     </section>
   </main>
 
   <script>
     const URL_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS1z6WRtNhssq9cijKaj9A4p7M6Aab3_iFTwKXG4b7e09UxRI38u4ilNV_taUFHEaTBXDiFsZSC_FPA/pub?gid=179005362&single=true&output=csv";
+    const URL_MAPA = "https://www.google.com/maps/d/embed?mid=1UiJc28o3KCrMpGDSmCKRBKJIpjbP7ts";
 
     let encabezados = [];
     let filasDatos = [];
+    let mapaCargado = false;
 
     const inputId = document.getElementById("input-id");
     const btnBuscar = document.getElementById("btn-buscar");
     const btnLimpiar = document.getElementById("btn-limpiar");
     const zonaResultados = document.getElementById("zona-resultados");
-    const estadoCarga = document.getElementById("estado-carga");
+    const hero = document.getElementById("hero");
+    const puntoEstado = document.getElementById("punto-estado");
+    const textoEstado = document.getElementById("texto-estado");
+
+    function mostrarVista(vista) {
+      const esMapa = vista === "mapa";
+      document.getElementById("vista-buscador").classList.toggle("oculto", esMapa);
+      document.getElementById("vista-mapa").classList.toggle("oculto", !esMapa);
+      document.getElementById("tab-buscador").classList.toggle("activo", !esMapa);
+      document.getElementById("tab-mapa").classList.toggle("activo", esMapa);
+
+      // Carga el mapa solo la primera vez que el usuario decide abrirlo
+      if (esMapa && !mapaCargado) {
+        document.getElementById("contenedor-mapa").innerHTML = `
+          <iframe src="${URL_MAPA}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        `;
+        mapaCargado = true;
+      }
+    }
 
     function limpiarHTML(texto) {
       return String(texto || "")
@@ -304,32 +592,29 @@
     async function cargarDatos() {
       try {
         const respuesta = await fetch(URL_CSV);
-        if (!respuesta.ok) {
-          throw new Error(`HTTP ${respuesta.status}`);
-        }
+        if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
 
         const textoCSV = await respuesta.text();
-
         if (textoCSV.trim().startsWith("<!DOCTYPE") || textoCSV.trim().startsWith("<html")) {
-          throw new Error("Google devolvió una pantalla de acceso en vez del CSV. Revisa la configuración de 'Publicar en la web'.");
+          throw new Error("Sin acceso al CSV publicado.");
         }
 
         const res = Papa.parse(textoCSV, { header: false, skipEmptyLines: true });
         const todas = res.data || [];
 
         if (todas.length < 2) {
-          estadoCarga.textContent = "Planilla sin datos";
+          textoEstado.textContent = "Sin registros";
           return;
         }
 
         encabezados = todas[0];
         filasDatos = todas.slice(1).filter((fila) => String(fila[1] || "").trim() !== "");
-        const nombreColB = encabezados[1] || "Columna B";
-        estadoCarga.textContent = `Base lista (${filasDatos.length} registros | ${nombreColB})`;
+        puntoEstado.classList.add("ok");
+        textoEstado.textContent = `En línea · ${filasDatos.length} talleres`;
       } catch (err) {
-        estadoCarga.textContent = "Error de conexión";
-        zonaResultados.className = "resultado-vacio";
-        zonaResultados.textContent = `Detalle del error: ${err.message}`;
+        puntoEstado.classList.add("error");
+        textoEstado.textContent = "Error de conexión";
+        zonaResultados.innerHTML = `<div class="mensaje-estado">No se pudo cargar la base: ${limpiarHTML(err.message)}</div>`;
       }
     }
 
@@ -337,14 +622,15 @@
       const consulta = inputId.value.trim().toLowerCase();
 
       if (!consulta) {
-        zonaResultados.className = "resultado-vacio";
-        zonaResultados.textContent = "Ingresa un ID para consultar la ficha del taller.";
+        hero.classList.remove("compacto");
+        zonaResultados.innerHTML = "";
         return;
       }
 
+      hero.classList.add("compacto");
+
       if (filasDatos.length === 0) {
-        zonaResultados.className = "resultado-vacio";
-        zonaResultados.textContent = "No hay registros cargados en la Columna B.";
+        zonaResultados.innerHTML = `<div class="mensaje-estado">Aún cargando la base de datos...</div>`;
         return;
       }
 
@@ -359,36 +645,43 @@
       }
 
       if (coincidencias.length === 0) {
-        zonaResultados.className = "resultado-vacio";
-        zonaResultados.textContent = `No se encontró ningún taller con el ID "${inputId.value.trim()}".`;
+        zonaResultados.innerHTML = `
+          <div class="mensaje-estado">
+            No se encontraron registros para el ID <strong>"${limpiarHTML(inputId.value.trim())}"</strong>.
+          </div>
+        `;
         return;
       }
 
       const tituloColB = encabezados[1] || "ID";
-      zonaResultados.className = "lista-resultados";
-      zonaResultados.innerHTML = coincidencias.slice(0, 10).map((fila) => {
-        const valorId = String(fila[1] || "").trim();
-        const camposHTML = encabezados
-          .map((titulo, idx) => ({ titulo: titulo || `Col ${idx + 1}`, valor: String(fila[idx] || "").trim(), idx }))
-          .filter(({ valor, idx }) => idx !== 1 && !esColumnaOculta(idx) && valor !== "")
-          .map(({ titulo, valor }) => `
-            <div class="campo">
-              <div class="campo-titulo">${limpiarHTML(titulo)}</div>
-              <div class="campo-valor">${limpiarHTML(valor)}</div>
-            </div>
-          `).join("");
+      zonaResultados.innerHTML = `
+        <div class="lista-fichas">
+          ${coincidencias.slice(0, 10).map((fila) => {
+            const valorId = String(fila[1] || "").trim();
+            const camposHTML = encabezados
+              .map((titulo, idx) => ({ titulo: titulo || `Col ${idx + 1}`, valor: String(fila[idx] || "").trim(), idx }))
+              .filter(({ valor, idx }) => idx !== 1 && !esColumnaOculta(idx) && valor !== "")
+              .map(({ titulo, valor }) => `
+                <div class="campo">
+                  <div class="campo-titulo">${limpiarHTML(titulo)}</div>
+                  <div class="campo-valor">${limpiarHTML(valor)}</div>
+                </div>
+              `).join("");
 
-        return `
-          <article class="ficha">
-            <div class="ficha-header">
-              <span class="badge-id">${limpiarHTML(tituloColB)}: ${limpiarHTML(valorId)}</span>
-            </div>
-            <div class="grid-datos">
-              ${camposHTML}
-            </div>
-          </article>
-        `;
-      }).join("");
+            return `
+              <article class="ficha">
+                <div class="ficha-cabecera">
+                  <span class="badge-id">${limpiarHTML(tituloColB)}: ${limpiarHTML(valorId)}</span>
+                  <span class="ficha-sub">Ficha Operativa</span>
+                </div>
+                <div class="grid-campos">
+                  ${camposHTML}
+                </div>
+              </article>
+            `;
+          }).join("")}
+        </div>
+      `;
     }
 
     btnBuscar.addEventListener("click", buscarPorID);
@@ -397,8 +690,8 @@
     });
     btnLimpiar.addEventListener("click", () => {
       inputId.value = "";
-      zonaResultados.className = "resultado-vacio";
-      zonaResultados.textContent = "Ingresa un ID para consultar la ficha del taller.";
+      hero.classList.remove("compacto");
+      zonaResultados.innerHTML = "";
       inputId.focus();
     });
 
