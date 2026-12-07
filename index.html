@@ -275,9 +275,9 @@
   </main>
 
   <script>
-    // Si tu hoja general NO es la primera pestaña de la izquierda, agrega &gid=NUMERO al final
-    // (El número gid aparece al final de la URL cuando abres esa pestaña en Google Sheets)
-    const URL_CSV = "https://docs.google.com/spreadsheets/d/1fh9ZrQ8YABVmU3u9Y3QZY2ZqiZdr4dfQYtSZGycBnoM/export?format=csv";
+    const URL_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS1z6WRtNhssq9cijKaj9A4p7M6Aab3_iFTwKXG4b7e09UxRI38u4ilNV_taUFHEaTBXDiFsZSC_FPA/pub?gid=179005362&single=true&output=csv";
+
+    let encabezados = [];
     let filasDatos = [];
 
     const inputId = document.getElementById("input-id");
@@ -301,28 +301,36 @@
       return false;
     }
 
-    function cargarDatos() {
-      Papa.parse(URL_CSV, {
-        download: true,
-        header: false,
-        skipEmptyLines: true,
-        complete: (res) => {
-          const todas = res.data || [];
-          if (todas.length < 2) {
-            estadoCarga.textContent = "Planilla sin datos";
-            return;
-          }
-          encabezados = todas[0];
-          filasDatos = todas.slice(1).filter((fila) => String(fila[1] || "").trim() !== "");
-          const nombreColB = encabezados[1] || "Columna B";
-          estadoCarga.textContent = `Base lista (${filasDatos.length} registros \vert{}${nombreColB})`;
-        },
-        error: () => {
-          estadoCarga.textContent = "Error de conexión";
-          zonaResultados.className = "resultado-vacio";
-          zonaResultados.textContent = "No se pudo leer la planilla. Verifica que esté compartida como 'Cualquier persona con el enlace (Lector)'.";
+    async function cargarDatos() {
+      try {
+        const respuesta = await fetch(URL_CSV);
+        if (!respuesta.ok) {
+          throw new Error(`HTTP ${respuesta.status}`);
         }
-      });
+
+        const textoCSV = await respuesta.text();
+
+        if (textoCSV.trim().startsWith("<!DOCTYPE") || textoCSV.trim().startsWith("<html")) {
+          throw new Error("Google devolvió una pantalla de acceso en vez del CSV. Revisa la configuración de 'Publicar en la web'.");
+        }
+
+        const res = Papa.parse(textoCSV, { header: false, skipEmptyLines: true });
+        const todas = res.data || [];
+
+        if (todas.length < 2) {
+          estadoCarga.textContent = "Planilla sin datos";
+          return;
+        }
+
+        encabezados = todas[0];
+        filasDatos = todas.slice(1).filter((fila) => String(fila[1] || "").trim() !== "");
+        const nombreColB = encabezados[1] || "Columna B";
+        estadoCarga.textContent = `Base lista (${filasDatos.length} registros | ${nombreColB})`;
+      } catch (err) {
+        estadoCarga.textContent = "Error de conexión";
+        zonaResultados.className = "resultado-vacio";
+        zonaResultados.textContent = `Detalle del error: ${err.message}`;
+      }
     }
 
     function buscarPorID() {
@@ -336,16 +344,14 @@
 
       if (filasDatos.length === 0) {
         zonaResultados.className = "resultado-vacio";
-        zonaResultados.textContent = "Aún cargando la base de datos o no hay registros en la Columna B.";
+        zonaResultados.textContent = "No hay registros cargados en la Columna B.";
         return;
       }
 
-      // 1. Coincidencia exacta en Columna B (índice 1)
       let coincidencias = filasDatos.filter((fila) =>
         String(fila[1] || "").trim().toLowerCase() === consulta
       );
 
-      // 2. Si no hay exacta, coincidencia parcial en Columna B
       if (coincidencias.length === 0) {
         coincidencias = filasDatos.filter((fila) =>
           String(fila[1] || "").trim().toLowerCase().includes(consulta)
@@ -354,7 +360,16 @@
 
       if (coincidencias.length === 0) {
         zonaResultados.className = "resultado-vacio";
-        zonaResultados.textContent = `No se encontró ningún taller con el ID "${inputId.value.trim()}".`; return; }  const tituloColB = encabezados[1] \vert{}\vert{} "ID"; zonaResultados.className = "lista-resultados"; zonaResultados.innerHTML = coincidencias.slice(0, 10).map((fila) => { const valorId = String(fila[1] \vert{}\vert{} "").trim(); const camposHTML = encabezados .map((titulo, idx) => ({ titulo: titulo \vert{}\vert{} `Col ${idx + 1}`, valor: String(fila[idx] || "").trim(), idx }))
+        zonaResultados.textContent = `No se encontró ningún taller con el ID "${inputId.value.trim()}".`;
+        return;
+      }
+
+      const tituloColB = encabezados[1] || "ID";
+      zonaResultados.className = "lista-resultados";
+      zonaResultados.innerHTML = coincidencias.slice(0, 10).map((fila) => {
+        const valorId = String(fila[1] || "").trim();
+        const camposHTML = encabezados
+          .map((titulo, idx) => ({ titulo: titulo || `Col ${idx + 1}`, valor: String(fila[idx] || "").trim(), idx }))
           .filter(({ valor, idx }) => idx !== 1 && !esColumnaOculta(idx) && valor !== "")
           .map(({ titulo, valor }) => `
             <div class="campo">
@@ -366,7 +381,7 @@
         return `
           <article class="ficha">
             <div class="ficha-header">
-              <span class="badge-id">${limpiarHTML(tituloColB)}:${limpiarHTML(valorId)}</span>
+              <span class="badge-id">${limpiarHTML(tituloColB)}: ${limpiarHTML(valorId)}</span>
             </div>
             <div class="grid-datos">
               ${camposHTML}
