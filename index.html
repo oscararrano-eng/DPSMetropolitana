@@ -549,7 +549,7 @@
       font-size: 0.92rem;
     }
 
-    /* FICHA COMPLETA */
+    /* FICHA COMPLETA SIN DUPLICADOS */
     .lista-fichas {
       display: flex;
       flex-direction: column;
@@ -571,21 +571,13 @@
 
     .ficha-cabecera {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 14px;
+      gap: 12px;
       padding-bottom: 16px;
       margin-bottom: 18px;
       border-bottom: 1px solid var(--border);
-    }
-
-    .ficha-identidad {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      flex: 1;
-      min-width: 240px;
     }
 
     .ficha-titulo-fila {
@@ -600,26 +592,6 @@
       font-size: 1.12rem;
       font-weight: 700;
       color: var(--text);
-    }
-
-    .ficha-destacados {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .pill-dato {
-      font-size: 0.79rem;
-      color: var(--text-muted);
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      padding: 4px 10px;
-      border-radius: 7px;
-    }
-
-    .pill-dato strong {
-      color: var(--text);
-      font-weight: 500;
     }
 
     .badge-id {
@@ -861,7 +833,6 @@
       .burbuja { max-width: 94%; }
       .footer-inner { justify-content: center; text-align: center; }
 
-      /* En móvil ocultamos el dock grande de PC y activamos el botón flotante */
       .asistente-dock-pc { display: none; }
 
       .fab-chat-movil {
@@ -1051,7 +1022,7 @@
 
   <script>
     const URL_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS1z6WRtNhssq9cijKaj9A4p7M6Aab3_iFTwKXG4b7e09UxRI38u4ilNV_taUFHEaTBXDiFsZSC_FPA/pub?gid=179005362&single=true&output=csv";
-    const URL_CSV_OCUPACION = "https://docs.google.com/spreadsheets/d/13dVAuuq_54WSn0bm1T-TQCzeAQ8MLVU0FlB9pfXhuto/export?format=csv&gid=0";
+    const URL_CSV_OCUPACION = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSs2Enc7RbD9q7mjPx9DqGwWpxyz2vCPZsfW7_n4Goijj0aMtBJfphfMWnAUCXmpn4lj6iiiJgljcLf/pub?output=csv";
     const URL_MAPA = "https://www.google.com/maps/d/embed?mid=1UiJc28o3KCrMpGDSmCKRBKJIpjbP7ts";
     const URL_CHATBOT_WORKER = "https://dps-orientaciones-api.arrano-oscar.workers.dev";
 
@@ -1146,7 +1117,7 @@
         .trim();
     }
 
-    // Columnas ocultas por posición (A=0, B=1, G=6, K=10, W=22, Y=24, AB=27, AE=30; índice extra agregado al final = OCUPACIÓN)
+    // Columnas ocultas por posición (A=0, B=1, G=6, K=10, W=22, Y=24, AB=27, AE=30; índice extra al final = OCUPACIÓN)
     function esColumnaOculta(indice) {
       if (indice === encabezados.length - 1 && encabezados[indice] === "OCUPACIÓN") return false;
       if (indice >= 6 && indice <= 10) return true;   // G a K
@@ -1199,16 +1170,16 @@
         const parsed = Papa.parse(texto, { header: false, skipEmptyLines: true });
         const filas = parsed.data || [];
 
-        for (let i = 1; i < filas.length; i++) {
+        for (let i = 0; i < filas.length; i++) {
           const fila = filas[i];
           const idClave = normalizarTexto(fila[0]); // Columna A: ID
           const valorOcupacion = String(fila[18] || "").trim(); // Columna S (índice 18)
-          if (idClave && valorOcupacion !== "") {
+          if (idClave && valorOcupacion !== "" && normalizarTexto(valorOcupacion) !== "ocupacion") {
             mapa.set(idClave, valorOcupacion);
           }
         }
       } catch (_) {
-        // Si la hoja secundaria no responde temporalmente, la base principal sigue operando
+        // Si falla temporalmente, la hoja principal sigue cargando
       }
       return mapa;
     }
@@ -1289,10 +1260,6 @@
       const campos = obtenerCamposVisibles(fila);
 
       const tituloDestacado = campos[0]?.valor || "";
-      const pillsClave = campos.slice(1, 4).map(({ titulo, valor }) => `
-        <span class="pill-dato"><strong>${limpiarHTML(titulo)}:</strong> ${limpiarHTML(valor)}</span>
-      `).join("");
-
       const camposGrilla = campos.map(({ titulo, valor }) => `
         <div class="campo">
           <div class="campo-titulo">${limpiarHTML(titulo)}</div>
@@ -1307,12 +1274,9 @@
       return `
         <article class="ficha" data-reg="${indiceOriginal}">
           <div class="ficha-cabecera">
-            <div class="ficha-identidad">
-              <div class="ficha-titulo-fila">
-                <span class="badge-id">${limpiarHTML(tituloColB)}: ${limpiarHTML(valorId)}</span>
-                ${tituloDestacado ? `<span class="ficha-nombre-principal">${limpiarHTML(tituloDestacado)}</span>` : ""}
-              </div>
-              ${pillsClave ? `<div class="ficha-destacados">${pillsClave}</div>` : ""}
+            <div class="ficha-titulo-fila">
+              <span class="badge-id">${limpiarHTML(tituloColB)}: ${limpiarHTML(valorId)}</span>
+              ${tituloDestacado ? `<span class="ficha-nombre-principal">${limpiarHTML(tituloDestacado)}</span>` : ""}
             </div>
             <div class="ficha-acciones">
               <button class="btn-accion-sec" onclick="copiarID('${limpiarHTML(valorId).replace(/'/g, "\\'")}', this)">Copiar ID</button>
