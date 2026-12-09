@@ -1051,6 +1051,7 @@
 
   <script>
     const URL_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS1z6WRtNhssq9cijKaj9A4p7M6Aab3_iFTwKXG4b7e09UxRI38u4ilNV_taUFHEaTBXDiFsZSC_FPA/pub?gid=179005362&single=true&output=csv";
+    const URL_CSV_OCUPACION = "https://docs.google.com/spreadsheets/d/13dVAuuq_54WSn0bm1T-TQCzeAQ8MLVU0FlB9pfXhuto/export?format=csv&gid=0";
     const URL_MAPA = "https://www.google.com/maps/d/embed?mid=1UiJc28o3KCrMpGDSmCKRBKJIpjbP7ts";
     const URL_CHATBOT_WORKER = "https://dps-orientaciones-api.arrano-oscar.workers.dev";
 
@@ -1145,11 +1146,12 @@
         .trim();
     }
 
-    // Columnas ocultas por posición (A=0, B=1, G=6, K=10, W=22, Y=24, AB=27, AE=30)
+    // Columnas ocultas por posición (A=0, B=1, G=6, K=10, W=22, Y=24, AB=27, AE=30; índice extra agregado al final = OCUPACIÓN)
     function esColumnaOculta(indice) {
+      if (indice === encabezados.length - 1 && encabezados[indice] === "OCUPACIÓN") return false;
       if (indice >= 6 && indice <= 10) return true;   // G a K
       if (indice >= 22 && indice <= 24) return true;  // W a Y
-      if (indice >= 27 && indice !== 30) return true; // AB hasta el final, dejando solo AE
+      if (indice >= 27 && indice !== 30) return true; // AB hasta el final de la hoja base, dejando solo AE
       return false;
     }
 
@@ -1182,12 +1184,45 @@
       selectRango.innerHTML = html;
     }
 
+    async function cargarMapaOcupacion() {
+      const mapa = new Map();
+      try {
+        const sep = URL_CSV_OCUPACION.includes("?") ? "&" : "?";
+        const resp = await fetch(`${URL_CSV_OCUPACION}${sep}_t=${Date.now()}`);
+        if (!resp.ok) return mapa;
+
+        const texto = await resp.text();
+        if (texto.trim().startsWith("<!DOCTYPE") || texto.trim().startsWith("<html")) {
+          return mapa;
+        }
+
+        const parsed = Papa.parse(texto, { header: false, skipEmptyLines: true });
+        const filas = parsed.data || [];
+
+        for (let i = 1; i < filas.length; i++) {
+          const fila = filas[i];
+          const idClave = normalizarTexto(fila[0]); // Columna A: ID
+          const valorOcupacion = String(fila[18] || "").trim(); // Columna S (índice 18)
+          if (idClave && valorOcupacion !== "") {
+            mapa.set(idClave, valorOcupacion);
+          }
+        }
+      } catch (_) {
+        // Si la hoja secundaria no responde temporalmente, la base principal sigue operando
+      }
+      return mapa;
+    }
+
     async function cargarDatos() {
       puntoEstado.classList.remove("ok", "error");
       textoEstado.textContent = "Conectando...";
       try {
         const separador = URL_CSV.includes("?") ? "&" : "?";
-        const respuesta = await fetch(`${URL_CSV}${separador}_t=${Date.now()}`);
+        const [respuesta, mapaOcupacion] = await Promise.all([
+          fetch(`${URL_CSV}${separador}_t=${Date.now()}`),
+          cargarMapaOcupacion(),
+        ]);
+
         if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
 
         const textoCSV = await respuesta.text();
@@ -1203,11 +1238,20 @@
           return;
         }
 
-        encabezados = todas[0];
+        const headersBase = [...todas[0]];
+        const idxOcupacion = headersBase.length;
+        headersBase.push("OCUPACIÓN");
+        encabezados = headersBase;
+
         filasDatos = todas
           .slice(1)
-          .map((fila, i) => ({ fila, indiceOriginal: i }))
-          .filter(({ fila }) => String(fila[1] || "").trim() !== "");
+          .filter((fila) => String(fila[1] || "").trim() !== "")
+          .map((fila, i) => {
+            const filaExtendida = [...fila];
+            const idTaller = normalizarTexto(fila[1]); // Columna B de la hoja principal
+            filaExtendida[idxOcupacion] = mapaOcupacion.get(idTaller) || "";
+            return { fila: filaExtendida, indiceOriginal: i };
+          });
 
         poblarOpcionesRango();
         puntoEstado.classList.add("ok");
